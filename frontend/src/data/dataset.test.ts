@@ -45,6 +45,14 @@ describe('bundled data', () => {
     expect(people.flatMap(({ sentiment }) => sentiment)).toHaveLength(1036);
   });
 
+  test('51 yearly interest values are 0, across 12 people', () => {
+    const zeros = people.flatMap(({ name, trends }) => trends.filter(({ interest }) => interest === 0).map(({ year }) => ({ name, year })));
+    expect(zeros).toHaveLength(51);
+    expect(new Set(zeros.map(({ name }) => name)).size).toBe(12);
+    const shaq = zeros.filter(({ name }) => name === "Shaquille O'Neal").map(({ year }) => year);
+    expect(shaq).toEqual([2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015]);
+  });
+
   test('every person joins to 22 years of trends and 9 to 22 years of sentiment', () => {
     expect(new Set(people.map(({ name }) => name)).size).toBe(50);
     for (const { trends, sentiment } of people) {

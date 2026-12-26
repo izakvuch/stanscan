@@ -62,6 +62,13 @@ describe('share card headline', () => {
   test('says when the link shows another year', () => {
     expect(cardFor('Bill Cosby')?.label).toBe('Headline found for 2009, link dated 2018');
     expect(people.filter(({ name }) => cardFor(name)?.label.includes('link dated'))).toHaveLength(7);
+
+    // The README says how many have no year in their link, and so can't be checked.
+    const undated = people.filter(({ name, sentiment }) => {
+      const { title } = cardFor(name)!;
+      return !linkYear(sentiment.find(point => point.title === title)!.link);
+    });
+    expect(undated).toHaveLength(34);
   });
 
   test('exists for all 50 people and never uses the headline about a different Dwayne Johnson', () => {

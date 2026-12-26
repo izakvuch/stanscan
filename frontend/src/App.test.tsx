@@ -148,6 +148,15 @@ describe('chart', () => {
     clientWidth.mockRestore();
   });
 
+  test('years without search data are explained, not shown as nobody searching', async () => {
+    const { user } = await open('/analysis/25');
+    await heading("Shaquille O'Neal");
+    chart().focus();
+    await user.keyboard('{Home}');
+    expect(screen.getByTestId('year-details')).toHaveTextContent('Interest 0.0');
+    expect(screen.getByText(/A year at 0 means Google Trends had little or no data for it, not that nobody searched\./)).toBeInTheDocument();
+  });
+
   test('a headline about someone else with the same name says so', async () => {
     const { user } = await open('/analysis/35');
     await heading('Dwayne Johnson');

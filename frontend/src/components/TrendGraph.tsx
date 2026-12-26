@@ -184,8 +184,8 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
 
       <Typography variant="body2" sx={{ mt: 1.5, color: 'text.secondary', maxWidth: '80ch' }}>
         Select a year by clicking, tapping or using the arrow keys. The two axes have different scales, so where the lines
-        cross means nothing. Interest is relative to each person’s own peak, so it can’t be compared between people. Data
-        ends in April 2025.
+        cross means nothing. Interest is relative to each person’s own peak, so it can’t be compared between people. A year
+        at 0 means Google Trends had little or no data for it, not that nobody searched. Data ends in April 2025.
         {spikes.length > 0 &&
           ` The numbered swings are changes of at least ${MIN_CHANGE} points from one year to the next, where the strongest headline names the person and points the same way.`}
       </Typography>
