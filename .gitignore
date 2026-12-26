@@ -16,3 +16,6 @@ __pycache__/
 # os and logs
 .DS_Store
 *.log
+
+# deploy
+.vercel/
