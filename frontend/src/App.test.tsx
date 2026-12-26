@@ -86,6 +86,25 @@ describe('search to profile', () => {
   });
 });
 
+describe('grade', () => {
+  test('shows what each part adds, the total and where it stands among the 50', async () => {
+    await open(TOM_HANKS);
+    await heading('Tom Hanks');
+    const section = screen.getByRole('heading', { name: 'Where the C+ comes from' }).parentElement!;
+    expect(within(section).getAllByRole('listitem').map(row => row.textContent)).toEqual([
+      'Average of the last 3 years with headlines30.9 of 40',
+      'Average of all years15.2 of 25',
+      'Change from first to last year8.2 of 15',
+      'Steadiness from year to year5.1 of 10',
+      'Strongest single headline8.5 of 10',
+      'Added to everyone’s grade+10.0',
+    ]);
+    expect(within(section).getByText('Total, which is a C+').parentElement).toHaveTextContent('77.9 of 100');
+    expect(screen.getByText('78 out of 100')).toBeInTheDocument();
+    expect(screen.getByText('Higher grade than 66% of the 50')).toBeInTheDocument();
+  });
+});
+
 describe('chart', () => {
   test('arrow, Home and End keys change the year and its details', async () => {
     const { user } = await open(TOM_HANKS);
@@ -138,6 +157,8 @@ describe('no data', () => {
     expect(screen.getByText('N/A')).toBeInTheDocument();
     expect(screen.getByText('No headlines to grade')).toBeInTheDocument();
     expect(screen.queryByText(/out of 100/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /comes from/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/of the \d+$/)).not.toBeInTheDocument();
     expect(screen.getByText('There is no chart data for Tom Hanks.')).toBeInTheDocument();
     expect(screen.getByText('No headlines were found for this person.')).toBeInTheDocument();
     expect(container.querySelector('.sentiment-point')).toBeNull();

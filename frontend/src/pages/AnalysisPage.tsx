@@ -60,7 +60,7 @@ const AnalysisPage = () => {
     content = (
       <>
         <Card>
-          <ProfileInfo celebrity={celebrity} />
+          <ProfileInfo celebrity={celebrity} celebrities={dataset.celebrities} />
         </Card>
         <Card title="Headline sentiment and search interest">
           <TrendGraph key={celebrity.id} celebrity={celebrity} />

@@ -2,15 +2,24 @@ import { Avatar, Box, Typography } from '@mui/material';
 import { AVATAR } from '../theme';
 import type { Celebrity } from '../types/Celebrity';
 import { formatBirthday, formatOccupation } from '../utils/format';
-import { computeGrade } from '../utils/grade';
+import { computeGrade, gradeBreakdown } from '../utils/grade';
 import { getInitials } from '../utils/initials';
+import { describeStanding } from '../utils/percentile';
+import GradeBreakdown from './GradeBreakdown';
 import MethodNote from './MethodNote';
 
 const GRADE_COLORS: Record<string, string> = { A: '#2e7d32', B: '#1565c0', C: '#b85300', D: '#c62828', F: '#8e1b1b' };
 
-const ProfileInfo = ({ celebrity }: { celebrity: Celebrity }) => {
+interface ProfileInfoProps {
+  celebrity: Celebrity;
+  celebrities: Celebrity[];
+}
+
+const ProfileInfo = ({ celebrity, celebrities }: ProfileInfoProps) => {
   const { name, birthday, occupation, bio, sentiment } = celebrity;
   const grade = computeGrade(sentiment);
+  const breakdown = gradeBreakdown(sentiment);
+  const standing = describeStanding(celebrity, celebrities);
 
   return (
     <>
@@ -59,9 +68,15 @@ const ProfileInfo = ({ celebrity }: { celebrity: Celebrity }) => {
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               {grade ? `${grade.score} out of 100` : 'No headlines to grade'}
             </Typography>
+            {standing && (
+              <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: { md: '18ch' }, textWrap: 'balance' }}>
+                {standing}
+              </Typography>
+            )}
           </Box>
         </Box>
       </Box>
+      {breakdown && <GradeBreakdown breakdown={breakdown} />}
       <MethodNote />
     </>
   );

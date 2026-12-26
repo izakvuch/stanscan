@@ -45,16 +45,30 @@ export const gradeComponents = (points: SentimentPoint[]) => {
   };
 };
 
+export type GradePart = keyof typeof WEIGHTS;
+
+export interface GradeBreakdown {
+  /** What each part adds to the grade, in points, and the most its weight allows. */
+  parts: { part: GradePart; points: number; max: number }[];
+  /** Exact score, 0-100: the parts plus the adjustment. */
+  total: number;
+  letter: string;
+}
+
+const PARTS: GradePart[] = ['recent', 'overall', 'trend', 'volatility', 'extremeness'];
+
+/** Returns null when there is nothing to grade. */
+export const gradeBreakdown = (points: SentimentPoint[]): GradeBreakdown | null => {
+  if (points.length === 0) return null;
+  const components = gradeComponents(points);
+  const parts = PARTS.map(part => ({ part, points: components[part] * WEIGHTS[part], max: WEIGHTS[part] * 100 }));
+  const weighted = parts.reduce((sum, part) => sum + part.points, 0);
+  const total = Math.max(0, Math.min(100, weighted + ADJUSTMENT));
+  return { parts, total, letter: letterFor(total) };
+};
+
 /** Returns null when there is nothing to grade. */
 export const computeGrade = (points: SentimentPoint[]): Grade | null => {
-  if (points.length === 0) return null;
-  const parts = gradeComponents(points);
-  const weighted =
-    parts.recent * WEIGHTS.recent +
-    parts.overall * WEIGHTS.overall +
-    parts.trend * WEIGHTS.trend +
-    parts.volatility * WEIGHTS.volatility +
-    parts.extremeness * WEIGHTS.extremeness;
-  const score = Math.max(0, Math.min(100, weighted + ADJUSTMENT));
-  return { letter: letterFor(score), score: Math.round(score) };
+  const breakdown = gradeBreakdown(points);
+  return breakdown && { letter: breakdown.letter, score: Math.round(breakdown.total) };
 };
