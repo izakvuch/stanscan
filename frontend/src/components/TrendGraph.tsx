@@ -3,10 +3,12 @@ import { area, format, line, max, range, scaleLinear } from 'd3';
 import { Box, Link, styled, Typography } from '@mui/material';
 import { SERIES } from '../theme';
 import type { Celebrity } from '../types/Celebrity';
+import { chartLayout, MARKER } from '../utils/chartLayout';
 import { formatSentiment, toDisplayScale } from '../utils/format';
+import { wrongPersonNote } from '../utils/headlines';
+import { MIN_CHANGE, selectSpikes } from '../utils/spikes';
+import SpikeLabels from './SpikeLabels';
 
-const HEIGHT = 300;
-const COMPACT_WIDTH = 520;
 const formatTick = format('d');
 const formatInterest = format('.1f');
 
@@ -51,15 +53,13 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
   }));
   const active = years[(hoveredYear ?? selectedYear) - firstYear];
 
-  const compact = width < COMPACT_WIDTH;
-  const margin = compact ? { top: 12, right: 30, bottom: 28, left: 30 } : { top: 12, right: 60, bottom: 30, left: 60 };
-  const right = width - margin.right;
-  const bottom = HEIGHT - margin.bottom;
+  const spikes = selectSpikes(name, sentiment);
+  const { compact, labelsAbove, left, right, top, bottom, tickY, height } = chartLayout(width, spikes.length > 0);
 
-  const x = scaleLinear([firstYear, lastYear], [margin.left, right]);
-  const ySentiment = scaleLinear([-10, 10], [bottom, margin.top]);
+  const x = scaleLinear([firstYear, lastYear], [left, right]);
+  const ySentiment = scaleLinear([-10, 10], [bottom, top]);
   const topInterest = Math.min(100, Math.max(10, (max(trends, point => point.interest) ?? 0) * 1.2));
-  const yInterest = scaleLinear([0, topInterest], [bottom, margin.top]).nice();
+  const yInterest = scaleLinear([0, topInterest], [bottom, top]).nice();
 
   const interestArea = area<(typeof years)[number]>()
     .defined(entry => !!entry.interest)
@@ -96,7 +96,12 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
   };
 
   const sentimentText = active.sentiment ? formatSentiment(active.sentiment.average) : 'no headlines';
+  const personNote = active.sentiment && wrongPersonNote(active.sentiment);
   const interestText = active.interest ? formatInterest(active.interest.interest) : 'no data';
+
+  const spikeLabels = spikes.length > 0 && (
+    <SpikeLabels spikes={spikes} selectedYear={selectedYear} onSelect={selectYear} sideBySide={labelsAbove} />
+  );
 
   return (
     <>
@@ -117,10 +122,11 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
         </Box>
       </Box>
 
-      <Box ref={frameRef} sx={{ height: HEIGHT, overflow: 'hidden' }}>
+      {labelsAbove && spikeLabels}
+      <Box ref={frameRef} sx={{ height, overflow: 'hidden' }}>
         <ChartSvg
           width={width}
-          height={HEIGHT}
+          height={height}
           role="slider"
           tabIndex={0}
           aria-label={`Year shown for ${name}`}
@@ -135,8 +141,8 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
         >
           {ySentiment.ticks(5).map(tick => (
             <g key={tick} transform={`translate(0,${ySentiment(tick)})`}>
-              <line x1={margin.left} x2={right} stroke={tick === 0 ? '#8a6b52' : '#efdfc0'} />
-              <text x={margin.left - 8} dy="0.32em" textAnchor="end">
+              <line x1={left} x2={right} stroke={tick === 0 ? '#8a6b52' : '#efdfc0'} />
+              <text x={left - 8} dy="0.32em" textAnchor="end">
                 {format('+d')(tick).replace('+0', '0')}
               </text>
             </g>
@@ -147,16 +153,16 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
             </text>
           ))}
           {x.ticks(compact ? 4 : 8).map(tick => (
-            <text key={tick} x={x(tick)} y={bottom + 20} textAnchor="middle">
+            <text key={tick} x={x(tick)} y={tickY} textAnchor="middle">
               {formatTick(tick)}
             </text>
           ))}
           {!compact && (
             <>
-              <text transform={`translate(16,${(margin.top + bottom) / 2}) rotate(-90)`} textAnchor="middle">
+              <text transform={`translate(16,${(top + bottom) / 2}) rotate(-90)`} textAnchor="middle">
                 Headline sentiment
               </text>
-              <text transform={`translate(${width - 14},${(margin.top + bottom) / 2}) rotate(90)`} textAnchor="middle">
+              <text transform={`translate(${width - 14},${(top + bottom) / 2}) rotate(90)`} textAnchor="middle">
                 Google Trends interest
               </text>
             </>
@@ -166,7 +172,7 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
           <path d={interestArea.lineY1()(years) ?? ''} fill="none" stroke={SERIES.interest} strokeWidth={2} />
           <path d={sentimentLine(years) ?? ''} fill="none" stroke={SERIES.sentiment} strokeWidth={2} strokeLinejoin="round" />
 
-          <line x1={x(active.year)} x2={x(active.year)} y1={margin.top} y2={bottom} stroke="#3d2a1d" strokeDasharray="3 3" />
+          <line x1={x(active.year)} x2={x(active.year)} y1={top} y2={bottom} stroke="#3d2a1d" strokeDasharray="3 3" />
           {active.interest && (
             <circle cx={x(active.year)} cy={yInterest(active.interest.interest)} r={5} fill={SERIES.interest} stroke="#fff9e8" strokeWidth={2} />
           )}
@@ -181,6 +187,19 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
               stroke="#fff9e8"
               strokeWidth={compact ? 1 : 2}
             />
+          ))}
+          {spikes.map(({ point, change }, index) => (
+            <g
+              key={point.year}
+              className="spike-marker"
+              pointerEvents="none"
+              transform={`translate(${x(point.year)},${ySentiment(toDisplayScale(point.average)) - Math.sign(change) * MARKER.offset})`}
+            >
+              <circle r={MARKER.radius} fill="#3d2a1d" stroke="#fff9e8" />
+              <text textAnchor="middle" dy="0.35em" style={{ fill: '#fff9e8', fontSize: 11, fontWeight: 600 }}>
+                {index + 1}
+              </text>
+            </g>
           ))}
         </ChartSvg>
       </Box>
@@ -202,6 +221,7 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
               <Link href={active.sentiment.link} target="_blank" rel="noopener noreferrer">
                 {active.sentiment.title}
               </Link>
+              {personNote && ` (${personNote})`}
             </>
           ) : (
             'No headlines were found for this year.'
@@ -209,10 +229,14 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
         </Typography>
       </Box>
 
+      {!labelsAbove && spikeLabels}
+
       <Typography variant="body2" sx={{ mt: 1.5, color: 'text.secondary', maxWidth: '80ch' }}>
         Select a year by clicking, tapping or using the arrow keys. The two axes have different scales, so where the lines
         cross means nothing. Interest is relative to each person’s own peak, so it can’t be compared between people. Data
         ends in April 2025.
+        {spikes.length > 0 &&
+          ` The numbered swings are changes of at least ${MIN_CHANGE} points from one year to the next, where the strongest headline names the person and points the same way.`}
       </Typography>
     </>
   );

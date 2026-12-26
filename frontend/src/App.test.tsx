@@ -135,6 +135,43 @@ describe('chart', () => {
     await user.pointer({ keys: '[MouseLeft]', target: chart(), coords: { clientX: 60, clientY: 100 } });
     expect(chart()).toHaveAttribute('aria-valuenow', '2004');
   });
+
+  test.each([
+    ['above a wide chart', 1104],
+    ['in a list below a narrow one', 326],
+  ])('biggest swings are labelled %s, and each opens its year', async (_place, width) => {
+    const clientWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
+    const { user, container } = await open(TOM_HANKS);
+    await heading('Tom Hanks');
+    const swings = screen.getByRole('heading', { name: 'Biggest swings with a matching headline' }).parentElement!;
+    const buttons = within(swings).getAllByRole('button');
+    expect(buttons.map(button => button.textContent)).toEqual([
+      expect.stringMatching(/2013: down 13\.2 .*Tom Hanks jury duty/),
+      expect.stringMatching(/2021: down 16\.8 .*Tulsa Race Massacre.*1 headline/),
+      expect.stringMatching(/2024: up 13\.3 .*Governors Awards.*1 headline/),
+    ]);
+    const isAbove = !!(swings.compareDocumentPosition(chart()) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(isAbove).toBe(width === 1104);
+    expect(container.querySelectorAll('.spike-marker')).toHaveLength(3);
+
+    await user.click(buttons[0]);
+    expect(chart()).toHaveAttribute('aria-valuenow', '2013');
+    expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(within(screen.getByTestId('year-details')).getByRole('link')).toHaveTextContent('Tom Hanks jury duty');
+
+    buttons[1].focus();
+    await user.keyboard('{Enter}');
+    expect(chart()).toHaveAttribute('aria-valuenow', '2021');
+    clientWidth.mockRestore();
+  });
+
+  test('a headline about someone else with the same name says so', async () => {
+    const { user } = await open('/analysis/35');
+    await heading('Dwayne Johnson');
+    chart().focus();
+    await user.keyboard('{Home}' + '{ArrowRight}'.repeat(9));
+    expect(screen.getByTestId('year-details')).toHaveTextContent(/^2013.*Defendant Dwayne Johnson.*\(about a different Dwayne Johnson\)$/);
+  });
 });
 
 describe('no match', () => {
