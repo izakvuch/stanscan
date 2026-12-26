@@ -1,5 +1,5 @@
-import { Box, Container, Typography } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { Box, Container, Link, Typography } from '@mui/material';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import CelebritySearch from '../components/CelebritySearch';
 import LoadError from '../components/LoadError';
 import { useDataset } from '../data/DatasetContext';
@@ -39,6 +39,9 @@ const LandingPage = () => {
       </Typography>
       {dataset.status === 'error' && <LoadError onRetry={dataset.retry} />}
       <CelebritySearch label="Search a public figure" onSelect={person => navigate(`/analysis/${person.id}`)} />
+      <Link component={RouterLink} to="/compare" sx={{ fontWeight: 600 }}>
+        Compare two people
+      </Link>
       <Typography variant="body2" sx={{ color: 'text.secondary', textWrap: 'balance' }}>
         Headline sentiment and Google Trends interest for 50 public figures, 2004 to April 2025.
       </Typography>

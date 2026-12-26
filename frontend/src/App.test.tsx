@@ -1,34 +1,17 @@
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
+import { chart, heading, open, useFreshApp } from './test/app';
 import { serveData, withoutPerson } from './test/helpers';
 
 const TOM_HANKS = '/analysis/36';
 
-/** Renders a fresh app, with nothing loaded yet, as if `path` were the first page opened. */
-const open = async (path: string, fetchMock: (url: string) => Promise<Response> = serveData()) => {
-  vi.stubGlobal('fetch', fetchMock);
-  window.history.pushState({}, '', path);
-  const { default: App } = await import('./App');
-  return { user: userEvent.setup(), ...render(<App />) };
-};
-const heading = (name: string) => screen.findByRole('heading', { name, level: 1 });
 const searchBox = async () => {
   const input = await screen.findByRole('combobox', { name: 'Search a public figure' });
   await vi.waitFor(() => expect(input).toBeEnabled());
   return input;
 };
-const chart = () => screen.getByRole('slider');
 
-beforeEach(() => vi.resetModules());
-let consoleError: ReturnType<typeof vi.spyOn>;
-beforeEach(() => {
-  consoleError = vi.spyOn(console, 'error');
-});
-afterEach(() => {
-  expect(consoleError).not.toHaveBeenCalled();
-  consoleError.mockRestore();
-});
+useFreshApp();
 
 describe('search to profile', () => {
   test('finding someone opens a complete profile', async () => {

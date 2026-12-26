@@ -1,4 +1,5 @@
-import { Avatar, Box, Typography } from '@mui/material';
+import { Avatar, Box, Button, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { AVATAR } from '../theme';
 import type { Celebrity } from '../types/Celebrity';
 import { formatBirthday, formatOccupation } from '../utils/format';
@@ -6,9 +7,8 @@ import { computeGrade, gradeBreakdown } from '../utils/grade';
 import { getInitials } from '../utils/initials';
 import { describeStanding } from '../utils/percentile';
 import GradeBreakdown from './GradeBreakdown';
+import GradeCircle from './GradeCircle';
 import MethodNote from './MethodNote';
-
-const GRADE_COLORS: Record<string, string> = { A: '#2e7d32', B: '#1565c0', C: '#b85300', D: '#c62828', F: '#8e1b1b' };
 
 interface ProfileInfoProps {
   celebrity: Celebrity;
@@ -16,7 +16,7 @@ interface ProfileInfoProps {
 }
 
 const ProfileInfo = ({ celebrity, celebrities }: ProfileInfoProps) => {
-  const { name, birthday, occupation, bio, sentiment } = celebrity;
+  const { id, name, birthday, occupation, bio, sentiment } = celebrity;
   const grade = computeGrade(sentiment);
   const breakdown = gradeBreakdown(sentiment);
   const standing = describeStanding(celebrity, celebrities);
@@ -41,28 +41,16 @@ const ProfileInfo = ({ celebrity, celebrities }: ProfileInfoProps) => {
             </Typography>
             <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>{formatOccupation(occupation)}</Typography>
             <Typography sx={{ color: 'text.secondary' }}>Born {formatBirthday(birthday)}</Typography>
+            <Button component={RouterLink} to={`/compare/${id}`} variant="outlined" size="small" sx={{ mt: 1.5 }}>
+              Compare with someone
+            </Button>
           </Box>
         </Box>
 
         <Typography sx={{ lineHeight: 1.7 }}>{bio}</Typography>
 
         <Box sx={{ display: 'flex', flexDirection: { xs: 'row', md: 'column' }, alignItems: 'center', gap: { xs: 2, md: 1 } }}>
-          <Box
-            sx={{
-              width: { xs: 72, md: 96 },
-              height: { xs: 72, md: 96 },
-              flexShrink: 0,
-              display: 'grid',
-              placeItems: 'center',
-              borderRadius: '50%',
-              bgcolor: grade ? GRADE_COLORS[grade.letter[0]] : 'text.secondary',
-              color: '#fff',
-              fontSize: grade ? { xs: '1.75rem', md: '2.25rem' } : '1.25rem',
-              fontWeight: 600,
-            }}
-          >
-            {grade ? grade.letter : 'N/A'}
-          </Box>
+          <GradeCircle grade={grade} />
           <Box sx={{ textAlign: { xs: 'left', md: 'center' } }}>
             <Typography sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>Headline sentiment</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>

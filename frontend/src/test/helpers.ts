@@ -22,9 +22,9 @@ export const serveData = (replacements: Record<string, string> = {}) =>
     return new Response(replacements[file] ?? readData(file));
   };
 
-/** A bundled CSV without one person's rows. */
-export const withoutPerson = (file: string, name: string) =>
+/** A bundled CSV without the rows of the people named. */
+export const withoutPerson = (file: string, ...names: string[]) =>
   readData(file)
     .split('\n')
-    .filter(row => !row.startsWith(`${name},`) && !row.startsWith(`"${name}",`))
+    .filter(row => !names.some(name => row.startsWith(`${name},`) || row.startsWith(`"${name}",`)))
     .join('\n');
