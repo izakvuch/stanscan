@@ -2,6 +2,8 @@
 
 StanScan shows how the news has talked about a public figure over time. Search one of 50 people and see their yearly headline sentiment next to their Google Trends interest from 2004 to 2025, the headlines behind the numbers, related people, and an overall letter grade.
 
+**Live demo:** https://stanscan.vercel.app
+
 Built at DataHacks 2025 by a team of three: Viki Shi, Izak Vucharatavintara and Peter Shamoun. The app was revised after the event. The collected data is unchanged, and so is the grading formula, except that a person with no data now gets no grade.
 
 ![Beyoncé's profile on desktop: bio, letter grade, a chart of headline sentiment and Google Trends interest, highlights and related people](docs/profile-desktop.png)
