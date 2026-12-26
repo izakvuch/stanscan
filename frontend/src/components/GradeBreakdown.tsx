@@ -1,6 +1,6 @@
 import { alpha, Box, Typography } from '@mui/material';
 import { format } from 'd3';
-import { SERIES } from '../theme';
+import { CHART, SERIES } from '../colors';
 import { ADJUSTMENT, RECENT_POINTS, WEIGHTS, type GradeBreakdown as Breakdown, type GradePart } from '../utils/grade';
 
 export const formatPoints = format('.1f');
@@ -16,7 +16,7 @@ export const PART_LABELS: Record<GradePart, string> = {
 };
 
 export const ADJUSTMENT_LABEL = 'Added to everyone’s grade';
-export const ADJUSTMENT_COLOR = '#8a6b52';
+export const ADJUSTMENT_COLOR = CHART.zero;
 
 /** A bar `value` points long on a track `max` points long. */
 export const PointsBar = ({ value, max, color }: { value: number; max: number; color: string }) => (

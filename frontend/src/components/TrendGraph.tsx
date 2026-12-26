@@ -1,6 +1,6 @@
 import { area, format, line, max, range, scaleLinear } from 'd3';
 import { Box, Link, Typography } from '@mui/material';
-import { SERIES } from '../theme';
+import { SERIES } from '../colors';
 import type { Celebrity } from '../types/Celebrity';
 import { chartLayout, MARKER } from '../utils/chartLayout';
 import { formatSentiment, toDisplayScale } from '../utils/format';

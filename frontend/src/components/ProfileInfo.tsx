@@ -1,5 +1,6 @@
 import { Avatar, Box, Button, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import type { Page } from '../pages';
 import { AVATAR } from '../theme';
 import type { Celebrity } from '../types/Celebrity';
 import { formatBirthday, formatOccupation } from '../utils/format';
@@ -9,13 +10,15 @@ import { describeStanding } from '../utils/percentile';
 import GradeBreakdown from './GradeBreakdown';
 import GradeCircle from './GradeCircle';
 import MethodNote from './MethodNote';
+import ShareRow from './ShareRow';
 
 interface ProfileInfoProps {
   celebrity: Celebrity;
   celebrities: Celebrity[];
+  page: Page;
 }
 
-const ProfileInfo = ({ celebrity, celebrities }: ProfileInfoProps) => {
+const ProfileInfo = ({ celebrity, celebrities, page }: ProfileInfoProps) => {
   const { id, name, birthday, occupation, bio, sentiment } = celebrity;
   const grade = computeGrade(sentiment);
   const breakdown = gradeBreakdown(sentiment);
@@ -41,9 +44,6 @@ const ProfileInfo = ({ celebrity, celebrities }: ProfileInfoProps) => {
             </Typography>
             <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>{formatOccupation(occupation)}</Typography>
             <Typography sx={{ color: 'text.secondary' }}>Born {formatBirthday(birthday)}</Typography>
-            <Button component={RouterLink} to={`/compare/${id}`} variant="outlined" size="small" sx={{ mt: 1.5 }}>
-              Compare with someone
-            </Button>
           </Box>
         </Box>
 
@@ -63,6 +63,12 @@ const ProfileInfo = ({ celebrity, celebrities }: ProfileInfoProps) => {
             )}
           </Box>
         </Box>
+      </Box>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2.5 }}>
+        <Button component={RouterLink} to={`/compare/${id}`} variant="contained" disableElevation size="small">
+          Compare with someone
+        </Button>
+        <ShareRow page={page} />
       </Box>
       {breakdown && <GradeBreakdown breakdown={breakdown} />}
       <MethodNote />

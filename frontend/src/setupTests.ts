@@ -10,4 +10,4 @@ vi.stubGlobal('ResizeObserver', class {
   disconnect() {}
 });
 // Current Chromium returns a promise here, so an effect must not return this call's result.
-window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo;
+vi.stubGlobal('scrollTo', () => Promise.resolve());

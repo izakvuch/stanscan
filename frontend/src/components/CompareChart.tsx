@@ -1,5 +1,6 @@
 import { format, line, range, scaleLinear } from 'd3';
 import { Box, Link, Typography } from '@mui/material';
+import { CHART } from '../colors';
 import type { Celebrity } from '../types/Celebrity';
 import { shareOfPeak } from '../utils/comparison';
 import { formatSentiment, toDisplayScale } from '../utils/format';
@@ -97,7 +98,7 @@ const CompareChart = ({ pair }: { pair: [Celebrity, Celebrity] }) => {
           </text>
           {ySentiment.ticks(5).map(tick => (
             <g key={tick} transform={`translate(0,${ySentiment(tick)})`}>
-              <line x1={left} x2={right} stroke={tick === 0 ? '#8a6b52' : '#efdfc0'} />
+              <line x1={left} x2={right} stroke={tick === 0 ? CHART.zero : CHART.grid} />
               <text x={left - 8} dy="0.32em" textAnchor="end">
                 {format('+d')(tick).replace('+0', '0')}
               </text>
@@ -109,7 +110,7 @@ const CompareChart = ({ pair }: { pair: [Celebrity, Celebrity] }) => {
           </text>
           {[0, 50, 100].map(tick => (
             <g key={tick} transform={`translate(0,${yInterest(tick)})`}>
-              <line x1={left} x2={right} stroke={tick === 0 ? '#8a6b52' : '#efdfc0'} />
+              <line x1={left} x2={right} stroke={tick === 0 ? CHART.zero : CHART.grid} />
               <text x={left - 8} dy="0.32em" textAnchor="end">
                 {tick}%
               </text>

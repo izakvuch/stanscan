@@ -3,12 +3,13 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import CelebritySearch from '../components/CelebritySearch';
 import LoadError from '../components/LoadError';
 import { useDataset } from '../data/DatasetContext';
-import { useDocumentTitle } from '../utils/useDocumentTitle';
+import { homePage } from '../pages';
+import { usePageHead } from '../utils/usePageHead';
 
 const LandingPage = () => {
   const dataset = useDataset();
   const navigate = useNavigate();
-  useDocumentTitle();
+  usePageHead(homePage);
 
   return (
     <Container

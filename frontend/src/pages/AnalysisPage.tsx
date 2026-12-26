@@ -12,7 +12,8 @@ import ProfileInfo from '../components/ProfileInfo';
 import SentimentHighlights from '../components/SentimentHighlights';
 import TrendGraph from '../components/TrendGraph';
 import { useDataset } from '../data/DatasetContext';
-import { useDocumentTitle } from '../utils/useDocumentTitle';
+import { notFoundPage, profilePage } from '../pages';
+import { usePageHead } from '../utils/usePageHead';
 
 const AnalysisPage = () => {
   const { id } = useParams();
@@ -21,7 +22,9 @@ const AnalysisPage = () => {
   const celebrity =
     dataset.status === 'ready' ? dataset.celebrities.find(person => String(person.id) === id) : undefined;
 
-  useDocumentTitle(celebrity?.name ?? (dataset.status === 'ready' ? 'Not found' : undefined));
+  const page = celebrity && dataset.status === 'ready' ? profilePage(celebrity, dataset.celebrities) : undefined;
+
+  usePageHead(page ?? (dataset.status === 'ready' ? notFoundPage : undefined));
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
@@ -31,7 +34,7 @@ const AnalysisPage = () => {
     content = <Loading text="Loading profile…" />;
   } else if (dataset.status === 'error') {
     content = <LoadError onRetry={dataset.retry} />;
-  } else if (!celebrity) {
+  } else if (!celebrity || !page) {
     content = (
       <NotFound
         title="No profile here"
@@ -44,7 +47,7 @@ const AnalysisPage = () => {
     content = (
       <>
         <Card>
-          <ProfileInfo celebrity={celebrity} celebrities={dataset.celebrities} />
+          <ProfileInfo celebrity={celebrity} celebrities={dataset.celebrities} page={page} />
         </Card>
         <Card title="Headline sentiment and search interest">
           <TrendGraph key={celebrity.id} celebrity={celebrity} />

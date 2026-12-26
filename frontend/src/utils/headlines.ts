@@ -20,3 +20,17 @@ export const linkYear = (link: string): number | undefined => {
   const match = link.match(/\/((?:19|20)\d\d)\//);
   return match ? Number(match[1]) : undefined;
 };
+
+/**
+ * The headline for a person's share card: the one from their most positive year that names them. The year is the one
+ * searched for, so the label says when the link itself shows another year.
+ */
+export const selectCardHeadline = (name: string, points: SentimentPoint[]): { label: string; title: string } | undefined => {
+  const [best] = points.filter(point => namesPerson(name, point)).sort((a, b) => b.average - a.average);
+  if (!best) return undefined;
+  const dated = linkYear(best.link);
+  return {
+    label: `Headline found for ${best.year}${dated && dated !== best.year ? `, link dated ${dated}` : ''}`,
+    title: best.title,
+  };
+};

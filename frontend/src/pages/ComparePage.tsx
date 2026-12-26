@@ -11,13 +11,15 @@ import Loading from '../components/Loading';
 import MethodNote from '../components/MethodNote';
 import NotFound from '../components/NotFound';
 import PageLayout from '../components/PageLayout';
+import ShareRow from '../components/ShareRow';
 import { useDataset } from '../data/DatasetContext';
+import { comparisonPage, notFoundPage, pickerPage, type Page } from '../pages';
 import type { Celebrity } from '../types/Celebrity';
-import { comparePath, resolveComparison } from '../utils/comparison';
-import { useDocumentTitle } from '../utils/useDocumentTitle';
+import { comparePath, resolveComparison, type Comparison } from '../utils/comparison';
+import { usePageHead } from '../utils/usePageHead';
 
 /** Two search boxes that keep showing who is picked. Changing either opens the new comparison. */
-const PeoplePicker = ({ first, second }: { first?: Celebrity; second?: Celebrity }) => {
+const PeoplePicker = ({ first, second, page }: { first?: Celebrity; second?: Celebrity; page?: Page }) => {
   const navigate = useNavigate();
   const pick = (person: Celebrity, other?: Celebrity) => navigate(other ? comparePath(person.id, other.id) : `/compare/${person.id}`);
 
@@ -28,7 +30,7 @@ const PeoplePicker = ({ first, second }: { first?: Celebrity; second?: Celebrity
       </Typography>
       <Typography sx={{ color: 'text.secondary', mb: 2.5 }}>
         {second
-          ? 'This page’s address opens the same comparison, so you can share it.'
+          ? 'Change either person, or share this comparison.'
           : first
             ? `Pick someone to compare with ${first.name}.`
             : 'Pick two of the 50 people to see their headline grades and charts together.'}
@@ -45,21 +47,26 @@ const PeoplePicker = ({ first, second }: { first?: Celebrity; second?: Celebrity
           onSelect={person => pick(person, first)}
         />
       </Box>
+      {page && (
+        <Box sx={{ mt: 2 }}>
+          <ShareRow page={page} />
+        </Box>
+      )}
     </Card>
   );
 };
 
-const titleFor = (names: string[]) => (names.length === 2 ? names.join(' vs ') : 'Compare two people');
+const pageFor = (comparison: Comparison): Page =>
+  comparison.status === 'unknown' ? notFoundPage : comparison.status === 'ready' ? comparisonPage(comparison.pair) : pickerPage;
 
 const ComparePage = () => {
   const { first, second } = useParams();
   const dataset = useDataset();
   const comparison = dataset.status === 'ready' ? resolveComparison(dataset.celebrities, first, second) : undefined;
 
-  useDocumentTitle(
-    comparison &&
-      (comparison.status === 'unknown' ? 'Not found' : titleFor(comparison.status === 'ready' ? comparison.pair.map(({ name }) => name) : []))
-  );
+  const page = comparison && pageFor(comparison);
+
+  usePageHead(page);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -87,7 +94,7 @@ const ComparePage = () => {
     const { pair, path } = comparison;
     content = (
       <>
-        <PeoplePicker first={pair[0]} second={pair[1]} />
+        <PeoplePicker first={pair[0]} second={pair[1]} page={page} />
         <Card>
           <CompareGrades pair={pair} celebrities={dataset.celebrities} />
         </Card>

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { bundledDataset, point } from '../test/helpers';
-import { linkYear, namesPerson, wrongPersonNote } from './headlines';
+import { linkYear, namesPerson, selectCardHeadline, wrongPersonNote } from './headlines';
 
 const titled = (title: string) => ({ ...point(2020, 0.5), title });
 
@@ -40,4 +40,41 @@ test('reads the year from a link, matching the counts in the README', () => {
     .filter(({ dated }) => dated !== undefined);
   expect(years).toHaveLength(1018);
   expect(years.filter(({ filed, dated }) => filed === dated)).toHaveLength(741);
+});
+
+describe('share card headline', () => {
+  const people = bundledDataset();
+  const cardFor = (name: string) => {
+    const person = people.find(person => person.name === name)!;
+    return selectCardHeadline(name, person.sentiment);
+  };
+
+  test('is from the most positive year whose headline names the person', () => {
+    expect(cardFor('Tom Hanks')).toEqual({ label: 'Headline found for 2024', title: 'Governors Awards 2024 Red Carpet Photos With Tom Hanks ...' });
+    const points = [
+      { ...point(2010, 0.9), title: 'Someone else wins' },
+      { ...point(2011, 0.5), title: 'Jane Doe wins' },
+      { ...point(2012, -0.5), title: 'Jane Doe loses' },
+    ];
+    expect(selectCardHeadline('Jane Doe', points)?.title).toBe('Jane Doe wins');
+  });
+
+  test('says when the link shows another year', () => {
+    expect(cardFor('Bill Cosby')?.label).toBe('Headline found for 2009, link dated 2018');
+    expect(people.filter(({ name }) => cardFor(name)?.label.includes('link dated'))).toHaveLength(7);
+  });
+
+  test('exists for all 50 people and never uses the headline about a different Dwayne Johnson', () => {
+    for (const { name } of people) {
+      expect(cardFor(name), name).toBeDefined();
+      expect(cardFor(name)!.title).not.toContain('Defendant Dwayne Johnson');
+    }
+    const dwayne = people.find(({ name }) => name === 'Dwayne Johnson')!;
+    expect(selectCardHeadline('Dwayne Johnson', dwayne.sentiment.filter(({ year }) => year === 2013))).toBeUndefined();
+  });
+
+  test('is missing when no headline names the person', () => {
+    expect(selectCardHeadline('Jane Doe', [point(2010, 0.9)])).toBeUndefined();
+    expect(selectCardHeadline('Jane Doe', [])).toBeUndefined();
+  });
 });
