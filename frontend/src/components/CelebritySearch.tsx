@@ -1,13 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Autocomplete, TextField } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
 import { useDataset } from '../data/DatasetContext';
+import type { Celebrity } from '../types/Celebrity';
 import { createSearch } from '../utils/search';
 
-const CelebritySearch = () => {
-  const navigate = useNavigate();
+interface CelebritySearchProps {
+  label: string;
+  onSelect: (person: Celebrity) => void;
+  /** The person to keep showing in the box. Without one, the box clears after each choice. */
+  value?: Celebrity;
+  /** Someone who can't be chosen here. They are listed but greyed out. */
+  unavailable?: Celebrity;
+  autoFocus?: boolean;
+}
+
+const CelebritySearch = ({ label, onSelect, value, unavailable, autoFocus }: CelebritySearchProps) => {
   const dataset = useDataset();
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(value?.name ?? '');
 
   const people = useMemo(
     () => (dataset.status === 'ready' ? [...dataset.celebrities].sort((a, b) => a.name.localeCompare(b.name)) : []),
@@ -21,18 +30,19 @@ const CelebritySearch = () => {
       autoHighlight
       blurOnSelect
       disabled={dataset.status !== 'ready'}
+      disableClearable={!!value}
       options={people}
       filterOptions={(_options, { inputValue }) => search(inputValue)}
       getOptionLabel={person => person.name}
       getOptionKey={person => person.id}
-      // Nothing stays selected: choosing someone navigates and clears the box.
-      value={null}
-      onChange={(_event, person) => person && navigate(`/analysis/${person.id}`)}
+      getOptionDisabled={person => person.id === unavailable?.id}
+      value={value ?? null}
+      onChange={(_event, person) => person && onSelect(person)}
       inputValue={input}
-      onInputChange={(_event, value, reason) => setInput(reason === 'input' ? value : '')}
+      onInputChange={(_event, text, reason) => setInput(reason === 'input' ? text : (value?.name ?? ''))}
       noOptionsText={`No match for “${input.trim()}”. StanScan covers ${people.length} public figures.`}
       renderInput={params => (
-        <TextField {...params} label={dataset.status === 'loading' ? 'Loading people…' : 'Search a public figure'} />
+        <TextField {...params} autoFocus={autoFocus} label={dataset.status === 'loading' ? 'Loading people…' : label} />
       )}
     />
   );

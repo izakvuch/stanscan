@@ -1,45 +1,28 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { area, format, line, max, range, scaleLinear } from 'd3';
-import { Box, Link, styled, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import { SERIES } from '../theme';
 import type { Celebrity } from '../types/Celebrity';
 import { chartLayout, MARKER } from '../utils/chartLayout';
 import { formatSentiment, toDisplayScale } from '../utils/format';
 import { wrongPersonNote } from '../utils/headlines';
 import { MIN_CHANGE, selectSpikes } from '../utils/spikes';
+import { useChartWidth } from '../utils/useChartWidth';
+import { useYearSelection } from '../utils/useYearSelection';
+import { ChartSvg } from './ChartSvg';
 import SpikeLabels from './SpikeLabels';
 
 const formatTick = format('d');
 const formatInterest = format('.1f');
 
-const ChartSvg = styled('svg')(({ theme }) => ({
-  display: 'block',
-  cursor: 'pointer',
-  fontSize: 12,
-  borderRadius: 4,
-  '& text': { fill: theme.palette.text.secondary },
-  '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
-}));
-
 const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
   const { name, trends, sentiment } = celebrity;
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(640);
+  const { frameRef, width } = useChartWidth();
 
   const dataYears = [...trends, ...sentiment].map(({ year }) => year);
   const firstYear = Math.min(...dataYears);
   const lastYear = Math.max(...dataYears);
-  const [selectedYear, setSelectedYear] = useState(sentiment.length > 0 ? Math.max(...sentiment.map(({ year }) => year)) : lastYear);
-  const [hoveredYear, setHoveredYear] = useState<number | null>(null);
-
-  // Measure before the first paint so the chart never appears at the wrong size.
-  useLayoutEffect(() => {
-    if (!frameRef.current) return;
-    setWidth(width => frameRef.current?.clientWidth || width);
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(frameRef.current);
-    return () => observer.disconnect();
-  }, []);
+  const latestSentiment = sentiment.length > 0 ? Math.max(...sentiment.map(({ year }) => year)) : lastYear;
+  const { selectedYear, activeYear, selectYear, sliderProps } = useYearSelection(firstYear, lastYear, latestSentiment);
 
   if (dataYears.length === 0) {
     return <Typography sx={{ color: 'text.secondary' }}>There is no chart data for {name}.</Typography>;
@@ -51,7 +34,7 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
     interest: trends.find(point => point.year === year),
     sentiment: sentiment.find(point => point.year === year),
   }));
-  const active = years[(hoveredYear ?? selectedYear) - firstYear];
+  const active = years[activeYear - firstYear];
 
   const spikes = selectSpikes(name, sentiment);
   const { compact, labelsAbove, left, right, top, bottom, tickY, height } = chartLayout(width, spikes.length > 0);
@@ -70,30 +53,6 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
     .defined(entry => !!entry.sentiment)
     .x(entry => x(entry.year))
     .y(entry => ySentiment(toDisplayScale(entry.sentiment!.average)));
-
-  const clampYear = (year: number) => Math.max(firstYear, Math.min(lastYear, year));
-  const yearAt = (event: MouseEvent<SVGSVGElement>) =>
-    clampYear(Math.round(x.invert(event.clientX - event.currentTarget.getBoundingClientRect().left)));
-
-  // Clears the hover preview too: after a tap, browsers fire a mouse move but never a mouse leave.
-  const selectYear = (year: number) => {
-    setSelectedYear(clampYear(year));
-    setHoveredYear(null);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    const next = {
-      ArrowLeft: selectedYear - 1,
-      ArrowDown: selectedYear - 1,
-      ArrowRight: selectedYear + 1,
-      ArrowUp: selectedYear + 1,
-      Home: firstYear,
-      End: lastYear,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    selectYear(next);
-  };
 
   const sentimentText = active.sentiment ? formatSentiment(active.sentiment.average) : 'no headlines';
   const personNote = active.sentiment && wrongPersonNote(active.sentiment);
@@ -127,17 +86,9 @@ const TrendGraph = ({ celebrity }: { celebrity: Celebrity }) => {
         <ChartSvg
           width={width}
           height={height}
-          role="slider"
-          tabIndex={0}
+          {...sliderProps(x)}
           aria-label={`Year shown for ${name}`}
-          aria-valuemin={firstYear}
-          aria-valuemax={lastYear}
-          aria-valuenow={active.year}
           aria-valuetext={`${active.year}: sentiment ${sentimentText}, interest ${interestText}`}
-          onKeyDown={handleKeyDown}
-          onClick={event => selectYear(yearAt(event))}
-          onMouseMove={event => setHoveredYear(yearAt(event))}
-          onMouseLeave={() => setHoveredYear(null)}
         >
           {ySentiment.ticks(5).map(tick => (
             <g key={tick} transform={`translate(0,${ySentiment(tick)})`}>

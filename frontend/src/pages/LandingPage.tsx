@@ -1,4 +1,5 @@
 import { Box, Container, Typography } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import CelebritySearch from '../components/CelebritySearch';
 import LoadError from '../components/LoadError';
 import { useDataset } from '../data/DatasetContext';
@@ -6,6 +7,7 @@ import { useDocumentTitle } from '../utils/useDocumentTitle';
 
 const LandingPage = () => {
   const dataset = useDataset();
+  const navigate = useNavigate();
   useDocumentTitle();
 
   return (
@@ -36,7 +38,7 @@ const LandingPage = () => {
         To stan or not to stan? Find out if your favorite celebrity is really worth all the love you give them.
       </Typography>
       {dataset.status === 'error' && <LoadError onRetry={dataset.retry} />}
-      <CelebritySearch />
+      <CelebritySearch label="Search a public figure" onSelect={person => navigate(`/analysis/${person.id}`)} />
       <Typography variant="body2" sx={{ color: 'text.secondary', textWrap: 'balance' }}>
         Headline sentiment and Google Trends interest for 50 public figures, 2004 to April 2025.
       </Typography>
