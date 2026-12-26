@@ -1,0 +1,202 @@
+{
+  "Leonardo DiCaprio": {
+    "letter": "C-",
+    "score": 70
+  },
+  "Michelle Obama": {
+    "letter": "D",
+    "score": 65
+  },
+  "Jim Carrey": {
+    "letter": "F",
+    "score": 53
+  },
+  "Kim Kardashian": {
+    "letter": "B-",
+    "score": 82
+  },
+  "Tom Cruise": {
+    "letter": "B",
+    "score": 85
+  },
+  "Will Smith": {
+    "letter": "C+",
+    "score": 77
+  },
+  "Taylor Swift": {
+    "letter": "A-",
+    "score": 91
+  },
+  "Barack Obama": {
+    "letter": "F",
+    "score": 53
+  },
+  "Ivanka Trump": {
+    "letter": "F",
+    "score": 54
+  },
+  "Danny DeVito": {
+    "letter": "B+",
+    "score": 88
+  },
+  "Arnold Schwarzenegger": {
+    "letter": "D",
+    "score": 65
+  },
+  "Donald Trump": {
+    "letter": "F",
+    "score": 59
+  },
+  "Britney Spears": {
+    "letter": "C-",
+    "score": 72
+  },
+  "Kamala Harris": {
+    "letter": "D-",
+    "score": 60
+  },
+  "Elon Musk": {
+    "letter": "F",
+    "score": 60
+  },
+  "Julia Roberts": {
+    "letter": "B-",
+    "score": 83
+  },
+  "Morgan Freeman": {
+    "letter": "D+",
+    "score": 68
+  },
+  "Hillary Clinton": {
+    "letter": "D+",
+    "score": 68
+  },
+  "Lady Gaga": {
+    "letter": "B-",
+    "score": 82
+  },
+  "Justin Bieber": {
+    "letter": "D+",
+    "score": 69
+  },
+  "Johnny Depp": {
+    "letter": "C",
+    "score": 75
+  },
+  "Sylvester Stallone": {
+    "letter": "F",
+    "score": 59
+  },
+  "Sandra Bullock": {
+    "letter": "C-",
+    "score": 72
+  },
+  "Kanye West": {
+    "letter": "F",
+    "score": 57
+  },
+  "Samuel L. Jackson": {
+    "letter": "B+",
+    "score": 89
+  },
+  "Shaquille O'Neal": {
+    "letter": "B-",
+    "score": 81
+  },
+  "Queen Elizabeth II": {
+    "letter": "B",
+    "score": 85
+  },
+  "Mariah Carey": {
+    "letter": "C+",
+    "score": 77
+  },
+  "Robert Downey Jr.": {
+    "letter": "C+",
+    "score": 78
+  },
+  "Justin Timberlake": {
+    "letter": "F",
+    "score": 60
+  },
+  "Chuck Norris": {
+    "letter": "D-",
+    "score": 61
+  },
+  "Jackie Chan": {
+    "letter": "B+",
+    "score": 89
+  },
+  "Joe Biden": {
+    "letter": "D-",
+    "score": 61
+  },
+  "Jennifer Lopez": {
+    "letter": "C-",
+    "score": 73
+  },
+  "Angelina Jolie": {
+    "letter": "D",
+    "score": 66
+  },
+  "Dwayne Johnson": {
+    "letter": "C+",
+    "score": 79
+  },
+  "Tom Hanks": {
+    "letter": "C+",
+    "score": 78
+  },
+  "Betty White": {
+    "letter": "C",
+    "score": 74
+  },
+  "Nicolas Cage": {
+    "letter": "F",
+    "score": 55
+  },
+  "Miley Cyrus": {
+    "letter": "B-",
+    "score": 81
+  },
+  "Brad Pitt": {
+    "letter": "D",
+    "score": 64
+  },
+  "Beyoncé": {
+    "letter": "B-",
+    "score": 82
+  },
+  "Mark Zuckerberg": {
+    "letter": "F",
+    "score": 58
+  },
+  "John Travolta": {
+    "letter": "D",
+    "score": 66
+  },
+  "Bill Cosby": {
+    "letter": "F",
+    "score": 52
+  },
+  "Oprah Winfrey": {
+    "letter": "B",
+    "score": 86
+  },
+  "Robert De Niro": {
+    "letter": "F",
+    "score": 57
+  },
+  "Clint Eastwood": {
+    "letter": "C",
+    "score": 76
+  },
+  "Mark Wahlberg": {
+    "letter": "F",
+    "score": 59
+  },
+  "Celine Dion": {
+    "letter": "B",
+    "score": 86
+  }
+}

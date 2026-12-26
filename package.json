@@ -1,0 +1,11 @@
+{
+  "name": "stanscan",
+  "private": true,
+  "description": "StanScan.ai, a DataHacks 2025 team project",
+  "scripts": {
+    "start": "npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend test",
+    "typecheck": "npm --prefix frontend run typecheck"
+  }
+}
