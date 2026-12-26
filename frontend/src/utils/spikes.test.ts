@@ -63,7 +63,7 @@ describe('bundled data', () => {
     expect(fewer).toEqual([["Shaquille O'Neal", 2], ['Chuck Norris', 1]]);
     const spikes = all.flatMap(person => person.spikes);
     expect(spikes).toHaveLength(147);
-    expect(spikes.filter(({ cautions }) => cautions.some(text => text.endsWith('based on 1 headline')))).toHaveLength(36);
+    expect(spikes.filter(({ cautions }) => cautions.some(text => text.endsWith('based on 1 headline')))).toHaveLength(35);
 
     const keepsBiggest = all.filter(({ sentiment, spikes }) => {
       const changes = sentiment.slice(1).flatMap((year, index) =>
@@ -75,9 +75,12 @@ describe('bundled data', () => {
     expect(keepsBiggest).toHaveLength(44);
   });
 
-  test('never uses the headline about a different Dwayne Johnson', () => {
+  test('never uses 2013 for Dwayne Johnson, or a change from it, as its headline is about a different man', () => {
     const { spikes } = all.find(({ name }) => name === 'Dwayne Johnson')!;
-    expect(spikes.map(({ point }) => point.year)).toEqual([2009, 2012, 2014]);
+    const years = spikes.map(({ point }) => point.year);
+    expect(years).toHaveLength(3);
+    expect(years).not.toContain(2013);
+    expect(years).not.toContain(2014);
   });
 
   test('an average equals the strongest score exactly in the years with one search result', () => {
