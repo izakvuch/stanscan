@@ -1,5 +1,7 @@
 # StanScan.ai
 
+[![CI](https://github.com/izakvuch/stanscan/actions/workflows/ci.yml/badge.svg)](https://github.com/izakvuch/stanscan/actions/workflows/ci.yml)
+
 StanScan shows how the news has talked about a public figure over time. Search one of 50 people and see their yearly headline sentiment next to their Google Trends interest from 2004 to 2025, the headlines behind the numbers, and a letter grade that shows how it was worked out. Or put two people side by side.
 
 **Live demo:** https://stanscan.vercel.app, or go straight to [Tom Hanks vs Beyoncé](https://stanscan.vercel.app/compare/36/41)
